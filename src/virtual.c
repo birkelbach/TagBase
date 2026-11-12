@@ -70,12 +70,12 @@ write_queue(tag_t *tag, int offset, void *data, int size, void *userdata) {
     /* We only allow writing the entire tag.  Doing otherwise
      * would be ambiguous */
     q = (tag_queue *)userdata;
-    if(offset != 0 || size != q->size) return ERR_ILLEGAL;
+    if(offset != 0 || size != q->size) return TAG_ERR_ILLEGAL;
     /* We need to grow the queue */
     if(q->qcount == q->qsize) {
         newqsize = q->qsize* 2;
         new_queue = realloc(q->queue, sizeof(void *) * newqsize);
-        if(new_queue == NULL) return ERR_ALLOC;
+        if(new_queue == NULL) return TAG_ERR_ALLOC;
         q->queue = (void **)new_queue;
         /* After the queue size is increased we need to move the fragment that is now
          * at the beginning of the queue to the start of the new area */
@@ -87,7 +87,7 @@ write_queue(tag_t *tag, int offset, void *data, int size, void *userdata) {
     next = (q->qread + q->qcount) % q->qsize;
     if(q->queue[next] == NULL) {
         q->queue[next] = malloc(q->size);
-        if(q->queue[next] == NULL) return ERR_ALLOC;
+        if(q->queue[next] == NULL) return TAG_ERR_ALLOC;
     }
     memcpy(q->queue[next], data, q->size);
     q->qcount++;
@@ -103,7 +103,7 @@ read_queue(tag_t *tag, int offset, void *data, int size, void *userdata) {
 
     q = (tag_queue *)userdata;
     if(q->qcount == 0) {
-        return ERR_EMPTY;
+        return TAG_ERR_EMPTY;
     }
     memcpy(data, q->queue[q->qread], q->size);
     q->qread++;

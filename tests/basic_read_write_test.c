@@ -13,14 +13,14 @@ _bool_test(void) {
     test[0] = 0x55;
     test[1] = 0xAA;
     result = tag_write(db, "test_bool", 16, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
 
     test[0] = test[1] = 0x00;
     xassert(test[0] == 0x00);
     xassert(test[1] == 0x00);
 
     result =- tag_read(db, "test_bool", 16, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     xassert(test[0] == 0x55);
     xassert(test[1] == 0xAA);
 
@@ -29,7 +29,7 @@ _bool_test(void) {
     xassert(test[1] == 0x00);
 
     result =- tag_read(db, "test_bool[8]", 8, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     xassert(test[0] == 0xAA);
     xassert(test[1] == 0x00);
 }
@@ -44,13 +44,13 @@ _byte_test(void) {
         test[n] = n;
     }
     result = tag_write(db, "test_byte", 16, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     for(type_byte n=0;n<16;n++) {
         test[n] = 0;
     }
 
     result = tag_read(db, "test_byte", 16, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     for(type_byte n=0;n<16;n++) {
         xassert(test[n] == n);
     }
@@ -65,13 +65,13 @@ _sint_test(void) {
         test[n] = n+4;
     }
     result = tag_write(db, "test_sint", 16, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     for(type_byte n=0;n<16;n++) {
         test[n] = 0;
     }
 
     result = tag_read(db, "test_sint", 16, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     for(type_byte n=0;n<16;n++) {
         xassert(test[n] == n+4);
     }
@@ -85,13 +85,13 @@ _char_test(void) {
     char *test_string = "Character Test1";
 
     result = tag_write(db, "test_char", 16, test_string);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     for(int n=0;n<16;n++) {
         test[n] = 0;
     }
 
     result = tag_read(db, "test_char", 16, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     for(type_byte n=0;n<16;n++) {
         xassert(test[n] == test_string[n]);
     }
@@ -106,13 +106,13 @@ _int_test(void) {
         test[n] = n+1000;
     }
     result = tag_write(db, "test_int", 16, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     for(int n=0;n<16;n++) {
         test[n] = 0;
     }
 
     result = tag_read(db, "test_int", 16, test);
-    xassert(result == ERR_OK);
+    xassert(result == TAG_ERR_OK);
     for(int n=0;n<16;n++) {
         xassert(test[n] == n+1000);
     }

@@ -28,16 +28,16 @@ override_add(tag_db_t *db, tag_t *tag, int offset, void *data, void *mask, int s
 
     if(tag->odata == NULL) {
         tag->odata = malloc(tag_size);
-        if(tag->odata == NULL) return ERR_ALLOC;
+        if(tag->odata == NULL) return TAG_ERR_ALLOC;
         tag->omask = malloc(tag_size);
         if(tag->omask == NULL) {
             free(tag->odata);
             tag->odata = NULL;
 
-            return ERR_ALLOC;
+            return TAG_ERR_ALLOC;
         }
     }
-    if((offset + size) > tag_size) return ERR_2BIG;
+    if((offset + size) > tag_size) return TAG_ERR_2BIG;
     memcpy(&tag->odata[offset], data, size);
     if(mask) {
         memcpy(&tag->omask[offset], mask, size);
@@ -65,7 +65,7 @@ override_del(tag_db_t *db, tag_t *tag, int offset, void *mask, int size) {
 
     tag_size = tag->count * tag_type_size(db, tag->type);
     if(tag->odata == NULL) {
-        return ERR_FAIL;
+        return TAG_ERR_FAIL;
     }
     for(n=0;n<size;n++) {
         tag->omask[n+offset] &= ~((uint8_t *)mask)[n];
@@ -97,10 +97,10 @@ override_get(tag_db_t *db, tag_t *tag, int offset, int size, void *data, void *m
     int tag_size;
 
     if(tag->data == NULL) {
-        return ERR_DELETED;
+        return TAG_ERR_DELETED;
     }
     tag_size = tag->count * tag_type_size(db, tag->type);
-    if((offset + size) > tag_size) return ERR_2BIG;
+    if((offset + size) > tag_size) return TAG_ERR_2BIG;
     memcpy(data, tag->data, size);
     memcpy(mask, tag->omask, size);
     return 0;
@@ -109,7 +109,7 @@ override_get(tag_db_t *db, tag_t *tag, int offset, int size, void *data, void *m
 int
 override_set(tag_db_t *db, tag_t *tag, uint8_t flag) {
     if(flag) {
-        if(tag->odata == NULL) return ERR_ILLEGAL;
+        if(tag->odata == NULL) return TAG_ERR_ILLEGAL;
         if( !(tag->attr & TAG_ATTR_OVR_SET)) {
             db->ovrdset++;
             // if(_db[INDEX_OVRD_SET].data != NULL) {

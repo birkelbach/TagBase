@@ -49,11 +49,11 @@ cdt_append(tag_db_t *db, cdt_t *cdt, char *str)
 
     /* Parse the description string */
     name = strtok_r(str, ",", &last);
-    if(name == NULL) return ERR_ARG;
+    if(name == NULL) return TAG_ERR_ARG;
     typestr = strtok_r(NULL, ",", &last);
-    if(typestr == NULL) return ERR_ARG;
+    if(typestr == NULL) return TAG_ERR_ARG;
     countstr = strtok_r(NULL, ",", &last);
-    if(countstr == NULL) return ERR_ARG;
+    if(countstr == NULL) return TAG_ERR_ARG;
     count = strtol(countstr, NULL, 0);
 
     /* Check that the name is okay */
@@ -63,7 +63,7 @@ cdt_append(tag_db_t *db, cdt_t *cdt, char *str)
 
     /* Check that the type is valid */
     if( (type = tag_get_type(db, typestr)) == 0 ) {
-        return ERR_ARG;
+        return TAG_ERR_ARG;
     }
 
     /* Check for duplicates */
@@ -71,7 +71,7 @@ cdt_append(tag_db_t *db, cdt_t *cdt, char *str)
     while(this != NULL) {
         if( !strcasecmp(name, this->name) ) {
             //logError(LOG_TAGBASE, "cdt_append() Duplicate name given");
-            return ERR_DUPLICATE;
+            return TAG_ERR_DUPLICATE;
         }
         this = this->next;
     }
@@ -80,14 +80,14 @@ cdt_append(tag_db_t *db, cdt_t *cdt, char *str)
     new = malloc(sizeof(cdt_member));
     if(new == NULL) {
         //logError(LOG_TAGBASE, "Unable to allocate memory for new CDT member");
-        return ERR_ALLOC;
+        return TAG_ERR_ALLOC;
     }
     /* Assign everything to the new datatype member */
     new->name = strdup(name);
     if(new->name == NULL) {
         free(new);
         //logError(LOG_TAGBASE, "Unable to allocate memory for the name of the new CDT member");
-        return ERR_ALLOC;
+        return TAG_ERR_ALLOC;
     }
     new->type = type;
     new->count = count;
@@ -126,7 +126,7 @@ tag_cdt_create(tag_db_t *db, char *str, int *error) {
      * CDT has been added before.  In that case we don't return error */
     tmp = strdup(str);
     if(tmp == NULL) {
-        if(error != NULL) *error = ERR_ALLOC;
+        if(error != NULL) *error = TAG_ERR_ALLOC;
         return 0;
     }
     /* This messes with *str.  It puts a '\0' everywhere there is a ':'
@@ -142,7 +142,7 @@ tag_cdt_create(tag_db_t *db, char *str, int *error) {
     if((type = tag_get_type(db, name))) {
         serialize_datatype(db, type, &serial);
         if(strcmp(serial, str)) { /* This means the two CDT's are not equal */
-            if(error != NULL) *error = ERR_DUPLICATE;
+            if(error != NULL) *error = TAG_ERR_DUPLICATE;
             free(tmp);
             return 0;
         } else { /* If it's the same then just return it */
@@ -153,7 +153,7 @@ tag_cdt_create(tag_db_t *db, char *str, int *error) {
     /* Initialize the new datatype */
     cdt.name = strdup(name);
     if(cdt.name == NULL) {
-        if(error != NULL) *error = ERR_ALLOC;
+        if(error != NULL) *error = TAG_ERR_ALLOC;
         return 0;
     }
     cdt.members = NULL;
@@ -178,7 +178,7 @@ tag_cdt_create(tag_db_t *db, char *str, int *error) {
             db->datatypes = new_datatype;
             db->datatype_size += DATATYPE_SIZE;
         } else {
-            if(error) *error = ERR_ALLOC;
+            if(error) *error = TAG_ERR_ALLOC;
             return 0;
         }
     }
@@ -322,7 +322,7 @@ tag_cdt_new(char *name, int *err) {
 
     cdt  = malloc(sizeof(cdt_t));
     if(cdt == NULL) {
-        if(err != NULL) *err = ERR_ALLOC;
+        if(err != NULL) *err = TAG_ERR_ALLOC;
         return NULL;
     }
     cdt->flags = 0;
@@ -331,7 +331,7 @@ tag_cdt_new(char *name, int *err) {
     cdt->name = strdup(name);
     if(cdt->name == NULL) {
         free(cdt);
-        if(err != NULL) *err = ERR_ALLOC;
+        if(err != NULL) *err = TAG_ERR_ALLOC;
         return NULL;
     }
     return cdt;
@@ -351,7 +351,7 @@ tag_cdt_add_member(tag_db_t *db, cdt_t *cdt, char *name, tag_type type, uint32_t
     /* Check that the type is valid */
     if( tag_get_typename(db, type) == NULL) {
         //logError(LOG_TAGBASE, "cdt_add_member() - datatype 0x%X does not exist");
-        return ERR_ARG;
+        return TAG_ERR_ARG;
     }
 
     /* Check for duplicates */
@@ -359,7 +359,7 @@ tag_cdt_add_member(tag_db_t *db, cdt_t *cdt, char *name, tag_type type, uint32_t
     while(this != NULL) {
         if( !strcasecmp(name, this->name) ) {
             //logError(LOG_TAGBASE, "cdt_add_member() - name %s already exists", name);
-            return ERR_DUPLICATE;
+            return TAG_ERR_DUPLICATE;
         }
         this = this->next;
     }
@@ -368,14 +368,14 @@ tag_cdt_add_member(tag_db_t *db, cdt_t *cdt, char *name, tag_type type, uint32_t
     new = malloc(sizeof(cdt_member));
     if(new == NULL) {
         //logError(LOG_TAGBASE, "cdt_add_member() - Unable to allocate memory for new datatype member %s", name);
-        return ERR_ALLOC;
+        return TAG_ERR_ALLOC;
     }
     /* Assign everything to the new datatype member */
     new->name = strdup(name);
     if(new->name == NULL) {
         free(new);
         //logError(LOG_TAGBASE, "cdt_add_member() - Unable to allocate memory for member name %s", name);
-        return ERR_ALLOC;
+        return TAG_ERR_ALLOC;
     }
     new->type = type;
     new->count = count;
@@ -454,11 +454,11 @@ get_cdt_pointer(tag_db_t *db, tag_type type, int *error)
         if(index < db->datatype_size && db->datatypes[index].name != NULL) {
             return &db->datatypes[index];
         } else {
-            *error = ERR_ARG;
+            *error = TAG_ERR_ARG;
             return NULL;
         }
     } else {
-        *error = ERR_ARG;
+        *error = TAG_ERR_ARG;
         return NULL;
     }
  }
@@ -555,7 +555,7 @@ serialize_datatype(tag_db_t *db, tag_type type, char **str)
     cdt_index = CDT_TO_INDEX(type);
 
     if(cdt_index < 0 || cdt_index >= db->datatype_index) {
-        return ERR_ARG;
+        return TAG_ERR_ARG;
     }
 
     /* The first thing we do is figure out how big it
@@ -575,7 +575,7 @@ serialize_datatype(tag_db_t *db, tag_type type, char **str)
 
     *str = malloc(size);
     if(*str == NULL)
-        return ERR_ALLOC;
+        return TAG_ERR_ALLOC;
     /* Now build the string */
     strncat(*str, db->datatypes[cdt_index].name, size -1);
     this = db->datatypes[cdt_index].members;
@@ -605,7 +605,7 @@ tag_type_size(tag_db_t *db, tag_type type)
     cdt_member *this;
 
     if( tag_get_typename(db, type) == NULL ) {
-        return ERR_NOTFOUND;
+        return TAG_ERR_NOTFOUND;
     }
 
     if(IS_CUSTOM(type)) {

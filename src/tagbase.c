@@ -93,16 +93,16 @@ validate_tagname(char *name)
 {
     int n;
     if(strlen(name) > TAGNAME_SIZE) {
-        return ERR_2BIG;
+        return TAG_ERR_2BIG;
     }
     /* First character has to be a letter or '_' */
     if( !isalpha(name[0]) && name[0] != '_') {
-        return ERR_ARG;
+        return TAG_ERR_ARG;
     }
     /* The rest of the name can be letters, numbers or '_' */
     for(n = 1; n < strlen(name) ; n++) {
         if( !isalpha(name[n]) && (name[n] != '_') && !isdigit(name[n]) ) {
-            return ERR_ARG;
+            return TAG_ERR_ARG;
         }
     }
     return 0;
@@ -146,7 +146,7 @@ _queue_add(tag_db_t *db, tag_t *tag, tag_type type, unsigned int count) {
 
     q = (tag_queue *)malloc(sizeof(tag_queue));
     if(q == NULL) {
-        return ERR_ALLOC;
+        return TAG_ERR_ALLOC;
     }
     size = tag_type_size(db, type) * count;
     q->size = size;
@@ -157,7 +157,7 @@ _queue_add(tag_db_t *db, tag_t *tag, tag_type type, unsigned int count) {
     q->queue = malloc(START_QUEUE_SIZE * sizeof(void *));
     if(q->queue == NULL) {
         free(q);
-        return ERR_ALLOC;
+        return TAG_ERR_ALLOC;
     }
     /* Set the pointers to zero so we know that they are not allocated */
     bzero(q->queue, START_QUEUE_SIZE * sizeof(void *));
@@ -169,7 +169,7 @@ _queue_add(tag_db_t *db, tag_t *tag, tag_type type, unsigned int count) {
     if(tag->data == NULL) {
         free(q->queue);
         free(q);
-        return ERR_ALLOC;
+        return TAG_ERR_ALLOC;
     }
     memcpy(tag->data, &vf, sizeof(virt_functions));
     tag->attr |= TAG_ATTR_VIRTUAL;
@@ -191,18 +191,18 @@ tag_add(tag_db_t *db, char *name, tag_type type, uint32_t count, uint32_t attr, 
 
     if(count == 0) {
         //logError(log_TAGBASE, "tag_add() called with count = 0");
-        if(err != NULL) *err = ERR_ARG;
+        if(err != NULL) *err = TAG_ERR_ARG;
         return NULL;
     }
 
     if(tag_get_typename(db, type) == NULL) {
         //logDebug(log_TAGBASE, "tag_add() passed an unknown datatype %x", type);
-        if(err != NULL) *err = ERR_ARG; /* is the datatype valid */
+        if(err != NULL) *err = TAG_ERR_ARG; /* is the datatype valid */
         return NULL;
     }
     if(validate_tagname(name)) {
         //logError(log_TAGBASE, "%s is not a valid tag name", name);
-        if(err != NULL) *err = ERR_ARG;
+        if(err != NULL) *err = TAG_ERR_ARG;
         return NULL;
     }
 
@@ -236,12 +236,12 @@ tag_add(tag_db_t *db, char *name, tag_type type, uint32_t count, uint32_t attr, 
                 return tag;
             } else {
                 //logError(log_TAGBASE, "Unable to allocate memory to grow the size of tag %s", name);
-                if(err != NULL) *err = ERR_ALLOC;
+                if(err != NULL) *err = TAG_ERR_ALLOC;
                 return NULL;
             }
         } else {
             //logError(log_TAGBASE, "Duplicate tag name %s", name);
-            if(err != NULL) *err = ERR_DUPLICATE;
+            if(err != NULL) *err = TAG_ERR_DUPLICATE;
             return NULL;
         }
     }
@@ -251,7 +251,7 @@ tag_add(tag_db_t *db, char *name, tag_type type, uint32_t count, uint32_t attr, 
 
     // if a memory error has occurred
     if (new_tag == NULL) {
-        if(err != NULL) *err = ERR_ALLOC;
+        if(err != NULL) *err = TAG_ERR_ALLOC;
         return NULL;
     }
 
@@ -270,7 +270,7 @@ tag_add(tag_db_t *db, char *name, tag_type type, uint32_t count, uint32_t attr, 
     } else {
         /* Allocate the data area */
         if((new_tag->data = malloc(size)) == NULL) {
-            if(err != NULL) *err = ERR_ALLOC;
+            if(err != NULL) *err = TAG_ERR_ALLOC;
             return NULL;
         } else {
             bzero(new_tag->data, size);
@@ -329,7 +329,7 @@ tag_add_virtual(tag_db_t *db, char *name, tag_type type, uint32_t count, vfuncti
     vf.userdata = udata;
     tag->data = malloc(sizeof(virt_functions));
     if(tag->data == NULL) {
-        if(err != NULL) *err = ERR_ALLOC;
+        if(err != NULL) *err = TAG_ERR_ALLOC;
         return NULL;
     }
     memcpy(tag->data, &vf, sizeof(virt_functions));
@@ -355,14 +355,14 @@ const char *tag_get_name(tag_t *tag) {
 //     _db = calloc(TAGLIST_SIZE, sizeof(tag_t));
 //     if(_db == NULL) {
 //         logFatal(log_TAGBASE, "Unable to allocate the database");
-//         return ERR_FAIL;
+//         return TAG_ERR_FAIL;
 //     }
 //     _dbsize = TAGLIST_SIZE;
 //     /* Allocate the index */
 //     _index = (tag_index_t *)calloc(TAGLIST_SIZE, sizeof(tag_index_t));
 //     if(_index == NULL) {
 //         logFatal(log_TAGBASE, "Unable to allocate the database");
-//         return ERR_FAIL;
+//         return TAG_ERR_FAIL;
 //     }
 
 //     logVerbose(log_TAGBASE, "Database created with size = %d", _dbsize);
@@ -376,7 +376,7 @@ const char *tag_get_name(tag_t *tag) {
 //     tag_type = cdt_create(tag_type_cdt, NULL);
 //     if(tag_type == 0) {
 //         logFatal(log_TAGBASE, "Unable to create default datatypes");
-//         return ERR_FAIL;
+//         return TAG_ERR_FAIL;
 //     }
 
 //     /* TODO: instead of using all these constants we should probably just add
@@ -403,7 +403,7 @@ const char *tag_get_name(tag_t *tag) {
 //     set_dbsize(_dbsize);
 
 //     logInfo(log_TAGBASE, "Tag Database Successfully Initialized");
-//     return ERR_OK;
+//     return TAG_ERR_OK;
 // }
 
 
@@ -532,15 +532,15 @@ _tag_read_raw(tag_db_t *db, tag_t *tag, int offset, void *data, int size) {
         /* virtual tags read their data from a function that should be
          * pointed to by the *data pointer */
         vf = (virt_functions *)tag->data;
-        if(vf->rf == NULL) return ERR_WRITEONLY;
+        if(vf->rf == NULL) return TAG_ERR_WRITEONLY;
         return vf->rf(tag, offset, data, size, vf->userdata);
     } else {
         /* Bounds check size */
         if( (offset + size) > tag_get_size(db, tag)) {
-            return ERR_2BIG;
+            return TAG_ERR_2BIG;
         }
         if(tag->data == NULL) {
-            return ERR_DELETED;
+            return TAG_ERR_DELETED;
         }
         if(tag->attr & TAG_ATTR_OVR_SET) {
             for(n=0; n<size; n++) {
@@ -599,15 +599,15 @@ _tag_write_raw(tag_db_t *db, tag_t *tag, int offset, void *data, int size) {
        /* virtual tags read their data from a function that should be
         * pointed to by the *data pointer */
        vf = (virt_functions *)tag->data;
-       if(vf->wf == NULL) return ERR_READONLY;
+       if(vf->wf == NULL) return TAG_ERR_READONLY;
        return vf->wf(tag, offset, data, size, vf->userdata);
     } else {
         /* Bounds check size */
         if( (offset + size) > tag_get_size(db, tag)) {
-            return ERR_2BIG;
+            return TAG_ERR_2BIG;
         }
         if(tag->data == NULL) {
-            return ERR_DELETED;
+            return TAG_ERR_DELETED;
         }
         // if(tag->attr & TAG_ATTR_SPECIAL) {
         //     result = special_tag_write(tag, offset, data, size);
@@ -657,13 +657,13 @@ _tag_mask_write_raw(tag_db_t *db, tag_t *tag, int offset, void *data, void *mask
 
     /* We don't allow masked writes to virtual tags.  This would be
      * too ambiguous */
-    if(tag->attr & TAG_ATTR_VIRTUAL) return ERR_ILLEGAL;
+    if(tag->attr & TAG_ATTR_VIRTUAL) return TAG_ERR_ILLEGAL;
     /* Bounds check size */
     if( (offset + size) > tag_get_size(db, tag)) {
-        return ERR_2BIG;
+        return TAG_ERR_2BIG;
     }
     if(tag->data == NULL) {
-        return ERR_DELETED;
+        return TAG_ERR_DELETED;
     }
     // if(tag->attr & TAG_ATTR_SPECIAL) {
     //     result = special_tag_mask_write(tag, offset, data, mask, size);
@@ -717,8 +717,8 @@ tag_lock(tag_t *tag) {
     int result;
 
     result = pthread_mutex_lock(&tag->lock);
-    if(result) return ERR_FAIL;
-    return ERR_OK;
+    if(result) return TAG_ERR_FAIL;
+    return TAG_ERR_OK;
 }
 
 int
@@ -726,6 +726,6 @@ tag_unlock(tag_t *tag) {
     int result;
 
     result = pthread_mutex_unlock(&tag->lock);
-    if(result) return ERR_FAIL;
-    return ERR_OK;
+    if(result) return TAG_ERR_FAIL;
+    return TAG_ERR_OK;
 }

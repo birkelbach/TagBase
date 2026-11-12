@@ -134,70 +134,70 @@ _generic_compare(tag_type datatype, void *data1, void *data2) {
 
     switch(datatype) {
         case TYPE_BYTE:
-            u1.type_byte = *(type_byte *)data1;
-            u2.type_byte = *(type_byte *)data2;
-            if(u1.type_byte < u2.type_byte) result = -1;
-            else if(u1.type_byte > u2.type_byte) result = 1;
+            u1.un_byte = *(type_byte *)data1;
+            u2.un_byte = *(type_byte *)data2;
+            if(u1.un_byte < u2.un_byte) result = -1;
+            else if(u1.un_byte > u2.un_byte) result = 1;
             else result = 0;
             return result;
         case TYPE_SINT:
         case TYPE_CHAR:
-            u1.type_sint = *(type_sint *)data1;
-            u2.type_sint = *(type_sint *)data2;
-            if(u1.type_sint < u2.type_sint) return -1;
-            else if(u1.type_sint > u2.type_sint) return 1;
+            u1.un_sint = *(type_sint *)data1;
+            u2.un_sint = *(type_sint *)data2;
+            if(u1.un_sint < u2.un_sint) return -1;
+            else if(u1.un_sint > u2.un_sint) return 1;
             else return 0;
         case TYPE_UINT:
         case TYPE_WORD:
-            u1.type_uint = *(type_uint *)data1;
-            u2.type_uint = *(type_uint *)data2;
-            if(u1.type_uint < u2.type_uint) return -1;
-            else if(u1.type_uint > u2.type_uint) return 1;
+            u1.un_uint = *(type_uint *)data1;
+            u2.un_uint = *(type_uint *)data2;
+            if(u1.un_uint < u2.un_uint) return -1;
+            else if(u1.un_uint > u2.un_uint) return 1;
             else return 0;
         case TYPE_INT:
-            u1.type_int = *(type_int *)data1;
-            u2.type_int = *(type_int *)data2;
-            if(u1.type_int < u2.type_int) return -1;
-            else if(u1.type_int > u2.type_int) return 1;
+            u1.un_int = *(type_int *)data1;
+            u2.un_int = *(type_int *)data2;
+            if(u1.un_int < u2.un_int) return -1;
+            else if(u1.un_int > u2.un_int) return 1;
             else return 0;
         case TYPE_UDINT:
         case TYPE_DWORD:
         case TYPE_TIME:
-            u1.type_udint = *(type_udint *)data1;
-            u2.type_udint = *(type_udint *)data2;
-            if(u1.type_udint < u2.type_udint) return -1;
-            else if(u1.type_udint > u2.type_udint) return 1;
+            u1.un_udint = *(type_udint *)data1;
+            u2.un_udint = *(type_udint *)data2;
+            if(u1.un_udint < u2.un_udint) return -1;
+            else if(u1.un_udint > u2.un_udint) return 1;
             else return 0;
         case TYPE_DINT:
-            u1.type_dint = *(type_dint *)data1;
-            u2.type_dint = *(type_dint *)data2;
-            if(u1.type_dint < u2.type_dint) return -1;
-            else if(u1.type_dint > u2.type_dint) return 1;
+            u1.un_dint = *(type_dint *)data1;
+            u2.un_dint = *(type_dint *)data2;
+            if(u1.un_dint < u2.un_dint) return -1;
+            else if(u1.un_dint > u2.un_dint) return 1;
             else return 0;
         case TYPE_ULINT:
         case TYPE_LWORD:
-            u1.type_ulint = *(type_ulint *)data1;
-            u2.type_ulint = *(type_ulint *)data2;
-            if(u1.type_ulint < u2.type_ulint) return -1;
-            else if(u1.type_ulint > u2.type_ulint) return 1;
+            u1.un_ulint = *(type_ulint *)data1;
+            u2.un_ulint = *(type_ulint *)data2;
+            if(u1.un_ulint < u2.un_ulint) return -1;
+            else if(u1.un_ulint > u2.un_ulint) return 1;
             else return 0;
         case TYPE_LINT:
-            u1.type_lint = *(type_lint *)data1;
-            u2.type_lint = *(type_lint *)data2;
-            if(u1.type_lint < u2.type_lint) return -1;
-            else if(u1.type_lint > u2.type_lint) return 1;
+            u1.un_lint = *(type_lint *)data1;
+            u2.un_lint = *(type_lint *)data2;
+            if(u1.un_lint < u2.un_lint) return -1;
+            else if(u1.un_lint > u2.un_lint) return 1;
             else return 0;
         case TYPE_REAL:
-            u1.type_real = *(type_real *)data1;
-            u2.type_real = *(type_real *)data2;
-            if(u1.type_real < u2.type_real) return -1;
-            else if(u1.type_real > u2.type_real) return 1;
+            u1.un_real = *(type_real *)data1;
+            u2.un_real = *(type_real *)data2;
+            if(u1.un_real < u2.un_real) return -1;
+            else if(u1.un_real > u2.un_real) return 1;
             else return 0;
         case TYPE_LREAL:
-            u1.type_lreal = *(type_lreal *)data1;
-            u2.type_lreal = *(type_lreal *)data2;
-            if(u1.type_lreal < u2.type_lreal) return -1;
-            else if(u1.type_lreal > u2.type_lreal) return 1;
+            u1.un_lreal = *(type_lreal *)data1;
+            u2.un_lreal = *(type_lreal *)data2;
+            if(u1.un_lreal < u2.un_lreal) return -1;
+            else if(u1.un_lreal > u2.un_lreal) return 1;
             else return 0;
     }
     DF("OH CRAP, OH CRAP, OH CRAP!!!!!");
@@ -240,59 +240,59 @@ _generic_deadband(event_t *event, void *data1, void *data2) {
 
     switch(event->datatype) {
         case TYPE_BYTE:
-            db.type_byte = *(type_byte *)event->data;
-            diff.type_byte = MAX(*(type_byte *)data1, *(type_byte *)data2) - MIN(*(type_byte *)data1, *(type_byte *)data2);
-            if(diff.type_byte >= db.type_byte) return 1;
+            db.un_byte = *(type_byte *)event->data;
+            diff.un_byte = MAX(*(type_byte *)data1, *(type_byte *)data2) - MIN(*(type_byte *)data1, *(type_byte *)data2);
+            if(diff.un_byte >= db.un_byte) return 1;
             else return 0;
         case TYPE_SINT:
         case TYPE_CHAR:
-            db.type_sint = *(type_sint *)event->data;
-            diff.type_sint = *(type_sint *)data1 - *(type_sint *)data2;
-            if(ABS(diff.type_sint) >= db.type_sint) return 1;
+            db.un_sint = *(type_sint *)event->data;
+            diff.un_sint = *(type_sint *)data1 - *(type_sint *)data2;
+            if(ABS(diff.un_sint) >= db.un_sint) return 1;
             else return 0;
         case TYPE_UINT:
         case TYPE_WORD:
-            db.type_uint = *(type_uint *)event->data;
-            diff.type_uint = MAX(*(type_uint *)data1,*(type_uint *)data2) - MIN(*(type_uint *)data1,*(type_uint *)data2);
-            if(diff.type_uint >= db.type_uint) return 1;
+            db.un_uint = *(type_uint *)event->data;
+            diff.un_uint = MAX(*(type_uint *)data1,*(type_uint *)data2) - MIN(*(type_uint *)data1,*(type_uint *)data2);
+            if(diff.un_uint >= db.un_uint) return 1;
             else return 0;
         case TYPE_INT:
-            db.type_int = *(type_int *)event->data;
-            diff.type_int = *(type_int *)data1 - *(type_int *)data2;
-            if(ABS(diff.type_int) >= db.type_int) return 1;
+            db.un_int = *(type_int *)event->data;
+            diff.un_int = *(type_int *)data1 - *(type_int *)data2;
+            if(ABS(diff.un_int) >= db.un_int) return 1;
             else return 0;
         case TYPE_UDINT:
         case TYPE_DWORD:
         case TYPE_TIME:
-            db.type_udint = *(type_udint *)event->data;
-            diff.type_udint = MAX(*(type_udint *)data1, *(type_udint *)data2) - MIN(*(type_udint *)data1, *(type_udint *)data2);
-            if(diff.type_udint >= db.type_udint) return 1;
+            db.un_udint = *(type_udint *)event->data;
+            diff.un_udint = MAX(*(type_udint *)data1, *(type_udint *)data2) - MIN(*(type_udint *)data1, *(type_udint *)data2);
+            if(diff.un_udint >= db.un_udint) return 1;
             else return 0;
         case TYPE_DINT:
-            db.type_dint = *(type_dint *)event->data;
-            diff.type_dint = *(type_dint *)data1 - *(type_dint *)data2;
-            if(ABS(diff.type_dint) >= db.type_dint) return 1;
+            db.un_dint = *(type_dint *)event->data;
+            diff.un_dint = *(type_dint *)data1 - *(type_dint *)data2;
+            if(ABS(diff.un_dint) >= db.un_dint) return 1;
             else return 0;
         case TYPE_ULINT:
         case TYPE_LWORD:
-            db.type_ulint = *(type_ulint *)event->data;
-            diff.type_ulint = MAX(*(type_ulint *)data1, *(type_ulint *)data2) - MIN(*(type_ulint *)data1, *(type_ulint *)data2);
-            if(diff.type_ulint >= db.type_ulint) return 1;
+            db.un_ulint = *(type_ulint *)event->data;
+            diff.un_ulint = MAX(*(type_ulint *)data1, *(type_ulint *)data2) - MIN(*(type_ulint *)data1, *(type_ulint *)data2);
+            if(diff.un_ulint >= db.un_ulint) return 1;
             else return 0;
         case TYPE_LINT:
-            db.type_lint = *(type_lint *)event->data;
-            diff.type_lint = *(type_lint *)data1 - *(type_lint *)data2;
-            if(ABS(diff.type_lint) >= db.type_lint) return 1;
+            db.un_lint = *(type_lint *)event->data;
+            diff.un_lint = *(type_lint *)data1 - *(type_lint *)data2;
+            if(ABS(diff.un_lint) >= db.un_lint) return 1;
             else return 0;
         case TYPE_REAL:
-            db.type_real = *(type_real *)event->data;
-            diff.type_real = *(type_real *)data1 - *(type_real *)data2;
-            if(ABS(diff.type_real) >= db.type_real) return 1;
+            db.un_real = *(type_real *)event->data;
+            diff.un_real = *(type_real *)data1 - *(type_real *)data2;
+            if(ABS(diff.un_real) >= db.un_real) return 1;
             else return 0;
         case TYPE_LREAL:
-            db.type_lreal = *(type_lreal *)event->data;
-            diff.type_lreal = *(type_lreal *)data1 - *(type_lreal *)data2;
-            if(ABS(diff.type_lreal) >= db.type_lreal) return 1;
+            db.un_lreal = *(type_lreal *)event->data;
+            diff.un_lreal = *(type_lreal *)data1 - *(type_lreal *)data2;
+            if(ABS(diff.un_lreal) >= db.un_lreal) return 1;
             else return 0;
     }
     DF("OH CRAP, OH CRAP, OH CRAP!!!!!");
@@ -487,7 +487,7 @@ _set_event_data(tag_db_t *db, event_t *event, tag_t *tag, void *data) {
         event->data = malloc(datasize);
         if(event->data == NULL) {
             //logError(LOG_TAGBASE, "event_add() - Unable to allocate memory for event data");
-            return ERR_ALLOC;
+            return TAG_ERR_ALLOC;
         }
     } else {
         event->data = NULL;
@@ -498,7 +498,7 @@ _set_event_data(tag_db_t *db, event_t *event, tag_t *tag, void *data) {
         if(event->test == NULL) {
             if(event->data != NULL) free(event->data);
             //logError(LOG_TAGBASE, "event_add() - Unable to allocate memory for event test data");
-            return ERR_ALLOC;
+            return TAG_ERR_ALLOC;
         }
     } else {
         event->test = NULL;
@@ -543,7 +543,7 @@ tag_event_add_handle(tag_db_t *db, tag_handle_t *h, int event_type, void *data, 
     /* No events can be assigned to virtual tags unless it's a queue */
     if(tag_is_virtual(h->ptr) && ! tag_is_queue(h->ptr)) {
         //logError(LOG_TAGBASE, "Events cannot be added to virtual tags");
-        return ERR_ILLEGAL;
+        return TAG_ERR_ILLEGAL;
     }
     /* If the tag is a queue then we can only do write events for
      * the entire tag not a partial handle. */
@@ -551,23 +551,23 @@ tag_event_add_handle(tag_db_t *db, tag_handle_t *h, int event_type, void *data, 
         if(h->byte != 0 || event_type != EVENT_WRITE ||
            h->size != (tag_get_size(db, h->ptr) * h->ptr->count)) {
             //logError(LOG_TAGBASE, "Only write events can be assigned for a queue");
-            return ERR_ILLEGAL;
+            return TAG_ERR_ILLEGAL;
         }
     }
     /* Bounds check size */
     if( (h->byte + h->size) > tag_get_size(db, h->ptr)) {
         //logError(LOG_TAGBASE, "Size of the affected data in the new event is too large");
-        return ERR_2BIG;
+        return TAG_ERR_2BIG;
     }
     if(_verify_event_type(h->type, event_type)) {
         /* error log handled in verify_event_type() function */
-        return ERR_ARG;
+        return TAG_ERR_ARG;
     }
     /* If everything is okay then allocate the new event. */
     new = calloc(1, sizeof(event_t));
     if(new == NULL) {
         //logError(LOG_TAGBASE, "event_add() - Unable to allocate memory for new event");
-        return ERR_ALLOC;
+        return TAG_ERR_ALLOC;
     }
     new->id = h->ptr->nextevent++;
     new->byte = h->byte;
@@ -625,9 +625,9 @@ _find_event(event_t **event, tag_t *tag, int id) {
 	event_t *this;
 
     this = tag->events;
-    if(this == NULL) return ERR_NOTFOUND;
+    if(this == NULL) return TAG_ERR_NOTFOUND;
     while(this->id != id) {
-    	if(this->next == NULL) return ERR_NOTFOUND;
+    	if(this->next == NULL) return TAG_ERR_NOTFOUND;
     	this = this->next;
     }
     *event = this;
@@ -637,14 +637,14 @@ _find_event(event_t **event, tag_t *tag, int id) {
 int
 tag_event_del(tag_t *tag, int id) {
     event_t *this, *last;
-    int result = ERR_NOTFOUND;
+    int result = TAG_ERR_NOTFOUND;
 
     this = tag->events;
-    if(this == NULL) return ERR_NOTFOUND;
+    if(this == NULL) return TAG_ERR_NOTFOUND;
     if(this->id == id) {
         tag->events = this->next;
         _free_event(this);
-        result = ERR_OK;
+        result = TAG_ERR_OK;
     } else {
         last = this;
         this = this->next;
@@ -652,7 +652,7 @@ tag_event_del(tag_t *tag, int id) {
             if(this->id == id) {
                 last->next = this->next;
                 _free_event(this);
-                result = ERR_OK;
+                result = TAG_ERR_OK;
                 break; /* Uggg */
             }
             last = this;
@@ -713,7 +713,7 @@ tag_event_get_userdata(tag_t *tag, int id, int *res) {
         return NULL;
     }
     if(res != NULL) {
-        *res = ERR_OK;
+        *res = TAG_ERR_OK;
     }
     return event->userdata;
 }

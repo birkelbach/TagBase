@@ -7,7 +7,7 @@
  *  (at your option) any later version.
  *
  *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  but WITHOUT ANY WARRANTY; without even TAG_the implied warranty of
  *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *  GNU General Public License for more details.
  *
@@ -25,8 +25,7 @@
 /* This function finds the next '.' in "name" and replaces it with '\0'
  * If there is no '.' it returns NULL */
 static char *
-_split_tagname(char *name)
-{
+_split_tagname(char *name) {
     char *nextname = NULL;
     int n = 0;
 
@@ -42,25 +41,24 @@ _split_tagname(char *name)
 }
 
 /* Looks for a number within [ ] and returns that as an index
- * if it finds problems within the [ ] it returns ERR_ARG if
- * there are no [ ] then it returns ERR_NOTFOUND which is not
+ * if it finds problems within the [ ] it returns TAG_ERR_ARG if
+ * there are no [ ] then it returns TAG_ERR_NOTFOUND which is not
  * really an error in this case but we need to know anyway.
  * It if it finds a '[' it replaces it with a '\0' so that
  * the calling function will just see the string */
 static inline int
-_get_index(char *str)
-{
+_get_index(char *str) {
     int i, k, len, index;
     len = strlen(str);
     for(i = 0; i < len && str[i] != '['; i++);
     if(i < len) {
         str[i] = '\0'; /* To end the string */
         for(k = i+1; k < len && str[k] != ']'; k++) {
-            if(str[k] < '0' || str[k] > '9') return ERR_ARG;
+            if(str[k] < '0' || str[k] > '9') return TAG_ERR_ARG;
         }
         index = atoi(str + i + 1);
     } else {
-        index = ERR_NOTFOUND;
+        index = TAG_ERR_NOTFOUND;
     }
     return index;
 }
@@ -69,29 +67,28 @@ _get_index(char *str)
  * function determines if all is okay and if so it finishes the handle definition
  * and returns 0 otherwise it returns an error */
 static int
-_parse_bit_index(tag_db_t *db, tag_type type, tag_handle_t *h, char *digit, int index, int count)
-{
+_parse_bit_index(tag_db_t *db, tag_type type, tag_handle_t *h, char *digit, int index, int count) {
     char *endptr;
     int size;
 
     if(type == TYPE_BOOL || type == TYPE_TIME ||
        type == TYPE_REAL || type == TYPE_LREAL ||
        IS_CUSTOM(type)) {
-           return ERR_ARG;
+           return TAG_ERR_ARG;
        }
     if(index < 0) index = 0;
     h->bit = strtol(digit, &endptr, 10);
     /* This indicates that there is extra text past the number */
     if(endptr[0] != '\0') {
-        return ERR_ARG;
+        return TAG_ERR_ARG;
     }
     size = tag_type_size(db, type);
     if(h->bit > size*8) {
-        return ERR_2BIG;
+        return TAG_ERR_2BIG;
     }
     if(count == 0) count = 1;
     if((h->bit + count) > size*8) {
-        return ERR_2BIG;
+        return TAG_ERR_2BIG;
     }
     h->byte += size * index + (h->bit / 8);
     h->bit = h->bit % 8;
@@ -108,17 +105,17 @@ _parse_next_member(tag_db_t *db, tag_type lasttype, tag_handle_t *h, char *str, 
     char *nextname;
     cdt_member *this;
 
-    if(name == NULL) return ERR_ARG;
+    if(name == NULL) return TAG_ERR_ARG;
 
     nextname = _split_tagname(str);
 
     index = _get_index(name);
-    if(index < 0 && index != ERR_NOTFOUND) {
+    if(index < 0 && index != TAG_ERR_NOTFOUND) {
         return index;
     }
 
     if(tag_get_typename(db, lasttype) == NULL) {
-        return ERR_NOTFOUND; /* This is a serious problem here */
+        return TAG_ERR_NOTFOUND; /* This is a serious problem here */
     }
 
     this = db->datatypes[CDT_TO_INDEX(lasttype)].members;
@@ -147,20 +144,20 @@ _parse_next_member(tag_db_t *db, tag_type lasttype, tag_handle_t *h, char *str, 
         }
 
     }
-    if(this == NULL) return ERR_NOTFOUND;
+    if(this == NULL) return TAG_ERR_NOTFOUND;
 
     if(nextname) { /* Not the last item */
         if(isdigit(nextname[0])) {
             if(this->count > 1 && index <0) {
-                return ERR_ARG;
+                return TAG_ERR_ARG;
             }
             return _parse_bit_index(db, this->type, h, nextname, index, count);
         }
         result = _parse_next_member(db, this->type, h, nextname, count);
         if(result) return result;
-        if(index != ERR_NOTFOUND) {
+        if(index != TAG_ERR_NOTFOUND) {
             if(count == 0) count = 1;
-            if((index + count) > this->count) return ERR_2BIG;
+            if((index + count) > this->count) return TAG_ERR_2BIG;
             h->byte += tag_type_size(db, this->type) * index;
         }
     } else { /* We are the last item */
@@ -170,9 +167,9 @@ _parse_next_member(tag_db_t *db, tag_type lasttype, tag_handle_t *h, char *str, 
         }
 
         h->type = this->type;
-        if(index != ERR_NOTFOUND){
+        if(index != TAG_ERR_NOTFOUND){
             if(count == 0 ) count = 1;
-            if((index + count) > this->count ) return ERR_2BIG;
+            if((index + count) > this->count ) return TAG_ERR_2BIG;
             if(this->type == TYPE_BOOL) {
                 h->byte += index / 8;
                 h->bit += index % 8;
@@ -187,7 +184,7 @@ _parse_next_member(tag_db_t *db, tag_type lasttype, tag_handle_t *h, char *str, 
                 h->count = count;
             }
         } else { /* This is where no index was given */
-            if(count > this->count) return ERR_2BIG;
+            if(count > this->count) return TAG_ERR_2BIG;
             if(count == 0) count = this->count;
             if(this->type == TYPE_BOOL) {
                 h->size = (h->bit + count - 1) / 8 - (h->bit / 8) + 1;
@@ -216,40 +213,40 @@ _tag_handle(tag_db_t *db, tag_handle_t *h, char *str, int strlen, int count) {
     strcpy(tagname, str);
     membername = _split_tagname(tagname);
     index = _get_index(tagname); /* Get array index inside [] */
-    if(index < 0 && index != ERR_NOTFOUND) {
+    if(index < 0 && index != TAG_ERR_NOTFOUND) {
         return index;
     }
 
     tag = tag_get_by_name(db, tagname);
-    if(tag == NULL) return ERR_NOTFOUND;
+    if(tag == NULL) return TAG_ERR_NOTFOUND;
     h->ptr = tag;
 
     if(membername) {
         /* This is the case where the .x is a number referring to a bit */
         if(isdigit(membername[0])) {
             if(tag->count > 1 && index < 0) {
-                return ERR_ARG;
+                return TAG_ERR_ARG;
             }
             return _parse_bit_index(db, tag->type, h, membername, index, count);
         }
         else if(!IS_CUSTOM(tag->type)) {
             //logError(LOG_TAGBASE, "Tag %s, has no member %s", tagname, membername);
-            return ERR_ARG;
+            return TAG_ERR_ARG;
         }
-        if(tag->count > 1 && index == ERR_NOTFOUND) {
+        if(tag->count > 1 && index == TAG_ERR_NOTFOUND) {
             //logError(LOG_TAGBASE, "Ambiguous reference in tag %s", tagname);
-            return ERR_FAIL;
+            return TAG_ERR_FAIL;
         }
         result = _parse_next_member(db, tag->type, h, membername, count);
         if(result) return result;
-        if(index != ERR_NOTFOUND) {
+        if(index != TAG_ERR_NOTFOUND) {
             h->byte += tag_type_size(db, tag->type) * index;
         }
     } else {
         h->type = tag->type;
-        if(index != ERR_NOTFOUND){
+        if(index != TAG_ERR_NOTFOUND){
             if(count == 0 ) count = 1;
-            if((index + count) > tag->count ) return ERR_2BIG;
+            if((index + count) > tag->count ) return TAG_ERR_2BIG;
             if(tag->type == TYPE_BOOL) {
                 h->byte = index / 8;
                 h->bit = index % 8;
@@ -264,7 +261,7 @@ _tag_handle(tag_db_t *db, tag_handle_t *h, char *str, int strlen, int count) {
                 h->count = count;
             }
         } else { /* This is where no index [] was given */
-            if(count > tag->count) return ERR_2BIG;
+            if(count > tag->count) return TAG_ERR_2BIG;
             if(count == 0) count = tag->count;
             if(tag->type == TYPE_BOOL) {
                 h->byte = 0;
@@ -305,7 +302,7 @@ tag_gethandle(tag_db_t *db, char *str, int count, int *err) {
     tag_handle_t *h;
     int result;
     if(db == NULL || str == NULL) {
-        if(err != NULL) *err = ERR_ARG;
+        if(err != NULL) *err = TAG_ERR_ARG;
         return NULL;
     }
     h = calloc(1, sizeof(tag_handle_t));
@@ -377,9 +374,12 @@ tag_read_handle(tag_db_t *db, tag_handle_t *h, void *data) {
     int result;
     int i;
 
+    if(db == NULL || h == NULL || data == NULL) {
+        return TAG_ERR_ARG;
+    }
     /* This takes care of the case of the bit being offset */
     if(h->type == TYPE_BOOL && h->bit > 0) {
-        if(h->bit > 7) return ERR_ARG;
+        if(h->bit > 7) return TAG_ERR_ARG;
         h->size = ((h->count + h->bit)-1)/8 + 1;
         result = tag_read_raw(db, h->ptr, h->byte, temp, h->size);
         if(result) return result;
@@ -416,9 +416,13 @@ tag_write_handle(tag_db_t *db, tag_handle_t *h, void *data) {
     uint8_t *mask;
     int i;
 
-    if(tag_is_readonly(h->ptr)) return ERR_READONLY;
+    if(db == NULL || h == NULL || data == NULL) {
+        return TAG_ERR_ARG;
+    }
+
+    if(tag_is_readonly(h->ptr)) return TAG_ERR_READONLY;
     if(h->type == TYPE_BOOL && h->bit > 0) {
-        if(h->bit > 7) return ERR_ARG;
+        if(h->bit > 7) return TAG_ERR_ARG;
         size = ((h->count + h->bit)-1)/8 + 1;
         temp = alloca(size);
         mask = alloca(size);
@@ -463,9 +467,9 @@ tag_mask_write_handle(tag_db_t *db, tag_handle_t *h, void *data, void *mask) {
     uint8_t *masktemp;
     int i;
 
-    if(tag_is_readonly(h->ptr)) return ERR_READONLY;
+    if(tag_is_readonly(h->ptr)) return TAG_ERR_READONLY;
     if(h->type == TYPE_BOOL && (h->bit > 0 || h->count % 8 )) {
-        if(h->bit > 7) return ERR_ARG;
+        if(h->bit > 7) return TAG_ERR_ARG;
         size = ((h->count + h->bit)-1)/8 + 1;
         temp = alloca(size);
         masktemp = alloca(size);

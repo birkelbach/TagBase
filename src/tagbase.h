@@ -22,23 +22,23 @@
 #include <stdint.h>
 
 /* General Return Values */
-#define ERR_OKAY             0
-#define ERR_OK               0
-#define ERR_FAIL            -1
-#define ERR_ARG             -2
-#define ERR_ALLOC           -3
-#define ERR_FULL            -4
-#define ERR_2BIG            -5
-#define ERR_NOT_IMPLEMENTED -6
-#define ERR_NOTFOUND        -7
-#define ERR_ILLEGAL         -8
-#define ERR_EMPTY           -9
-#define ERR_READONLY        -10
-#define ERR_WRITEONLY       -11
-#define ERR_DUPLICATE       -12
-#define ERR_DELETED         -13
-#define ERR_TIMEOUT         -14
-#define ERR_EXPIRED         -15
+#define TAG_ERR_OKAY             0
+#define TAG_ERR_OK               0
+#define TAG_ERR_FAIL            -1
+#define TAG_ERR_ARG             -2
+#define TAG_ERR_ALLOC           -3
+#define TAG_ERR_FULL            -4
+#define TAG_ERR_2BIG            -5
+#define TAG_ERR_NOT_IMPLEMENTED -6
+#define TAG_ERR_NOTFOUND        -7
+#define TAG_ERR_ILLEGAL         -8
+#define TAG_ERR_EMPTY           -9
+#define TAG_ERR_READONLY        -10
+#define TAG_ERR_WRITEONLY       -11
+#define TAG_ERR_DUPLICATE       -12
+#define TAG_ERR_DELETED         -13
+#define TAG_ERR_TIMEOUT         -14
+#define TAG_ERR_EXPIRED         -15
 
 
 /* Tag attribute bits */
@@ -157,21 +157,21 @@ typedef struct cdt_iter {
 
 /* Easy way to store base datatypes.  Doesn't include BOOL */
 typedef union tag_type_union {
-    type_byte   type_byte;
-    type_sint   type_sint;
-    type_char   type_char;
-    type_word   type_word;
-    type_int    type_int;
-    type_uint   type_uint;
-    type_dword  type_dword;
-    type_dint   type_dint;
-    type_udint  type_udint;
-    type_time   type_time;
-    type_lword  type_lword;
-    type_lint   type_lint;
-    type_ulint  type_ulint;
-    type_real   type_real;
-    type_lreal  type_lreal;
+    type_byte   un_byte;
+    type_sint   un_sint;
+    type_char   un_char;
+    type_word   un_word;
+    type_int    un_int;
+    type_uint   un_uint;
+    type_dword  un_dword;
+    type_dint   un_dint;
+    type_udint  un_udint;
+    type_time   un_time;
+    type_lword  un_lword;
+    type_lint   un_lint;
+    type_ulint  un_ulint;
+    type_real   un_real;
+    type_lreal  un_lreal;
 } tag_type_union;
 
 /* Data type definitions */
