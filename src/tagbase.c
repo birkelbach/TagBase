@@ -247,15 +247,15 @@ tag_add(tag_db_t *db, char *name, tag_type type, uint32_t count, uint32_t attr, 
     }
     /* Assign everything to the new tag, copy the string and git */
     struct tag_t *new_tag = (struct tag_t*) malloc(sizeof(struct tag_t));
-    pthread_mutex_init(&new_tag->lock, NULL);
-
     // if a memory error has occurred
     if (new_tag == NULL) {
         if(err != NULL) *err = TAG_ERR_ALLOC;
         return NULL;
     }
+    pthread_mutex_init(&new_tag->lock, NULL);
 
     new_tag->name = strdup(name);
+    new_tag->attr = attr;
     new_tag->data = NULL;
     new_tag->left = NULL;
     new_tag->right = NULL;
