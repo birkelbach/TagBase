@@ -615,6 +615,7 @@ _tag_write_raw(tag_db_t *db, tag_t *tag, int offset, void *data, int size) {
         //         return result;
         //     }
         // }
+
         /* Copy the data into the right place. */
         memcpy(&(tag->data[offset]), data, size);
         event_check(tag, offset, size);

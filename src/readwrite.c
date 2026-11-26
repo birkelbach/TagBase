@@ -301,12 +301,12 @@ tag_handle_t *
 tag_gethandle(tag_db_t *db, char *str, int count, int *err) {
     tag_handle_t *h;
     int result;
+
     if(db == NULL || str == NULL) {
         if(err != NULL) *err = TAG_ERR_ARG;
         return NULL;
     }
     h = calloc(1, sizeof(tag_handle_t));
-
     result = _tag_handle(db, h, str, strlen(str) + 1, count);
     if(result) {
         if(err != NULL) *err = result;
@@ -370,13 +370,12 @@ tag_handle_size(tag_handle_t *h) {
  */
 int
 tag_read_handle(tag_db_t *db, tag_handle_t *h, void *data) {
-    uint8_t temp[h->size+1];
     int result;
     int i;
-
     if(db == NULL || h == NULL || data == NULL) {
         return TAG_ERR_ARG;
     }
+    uint8_t temp[h->size+1];
     /* This takes care of the case of the bit being offset */
     if(h->type == TYPE_BOOL && h->bit > 0) {
         if(h->bit > 7) return TAG_ERR_ARG;
