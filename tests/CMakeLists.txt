@@ -28,6 +28,7 @@ set(test_list basic_test
               tag_avl_test
               tag_handle_test
               basic_read_write_test
+              bool_array_index_test
               basic_event_test
               event_bool_test
               event_compare_test

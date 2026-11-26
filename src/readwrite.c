@@ -376,8 +376,9 @@ tag_read_handle(tag_db_t *db, tag_handle_t *h, void *data) {
         return TAG_ERR_ARG;
     }
     uint8_t temp[h->size+1];
+
     /* This takes care of the case of the bit being offset */
-    if(h->type == TYPE_BOOL && h->bit > 0) {
+    if(h->type == TYPE_BOOL) {
         if(h->bit > 7) return TAG_ERR_ARG;
         h->size = ((h->count + h->bit)-1)/8 + 1;
         result = tag_read_raw(db, h->ptr, h->byte, temp, h->size);
