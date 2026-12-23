@@ -44,6 +44,11 @@ static void
 _tag_free_function(void *data) {
     tag_t *tag = data;
     DF("Deleting %s", tag->name);
+    events_del_all(tag->events);
+    free(tag->name);
+    free(tag->data);
+    pthread_mutex_destroy(&tag->lock);
+    free(tag);
 }
 
 tag_db_t *
@@ -290,7 +295,7 @@ tag_add(tag_db_t *db, char *name, tag_type type, uint32_t count, uint32_t attr, 
     db->tagcount++;
 
 
-    DF("Added tag %s", new_tag->name);
+    //DF("Added tag %s", new_tag->name);
     return new_tag;
     // if(_db[INDEX_TAGCOUNT].data != NULL) {
     //     tag_write_raw(INDEX_TAGCOUNT, 0, &_tagcount, sizeof(tag_index));
@@ -433,48 +438,11 @@ tag_clr_attribute(tag_t *tag, uint32_t attr) {
 int
 tag_delete(tag_db_t *db, tag_t *tag) {
     event_del_check(tag); /* Check to see if we have a deleted event for this tag */
-    avl_delete_node(db->tree, tag);
     if(IS_CUSTOM(tag->type)) {
         cdt_dec_refcount(db, tag->type);
-    }
-    // if(_db[idx].attr & TAG_ATTR_RETAIN) {
-    //     ret_del_tag(idx);
-    // }
-
-
-    events_del_all(tag->events);
-    tag->events = NULL;
-
-    // map_del_all(_db[idx].mappings);
-    // _db[idx].mappings = NULL;
-    // _del_index(_db[idx].name);
-    // logDebug(log_TAGBASE, "Tag deleted with name = %s", _db[idx].name);
-
-    /* Update the '_tag_deleted' system tag */
-    // memset(&tag_desc, 0, sizeof(tag_t));
-    // *((tag_index *)tag_desc) = idx;
-    // *((tag_type *)&tag_desc[4]) = _db[idx].type;
-    // *((type_udint *)&tag_desc[8]) = _db[idx].count;
-    // *((uint16_t *)&tag_desc[12]) = _db[idx].attr;
-    // strncpy((char *)&tag_desc[14], _db[idx].name, TAGNAME_SIZE + 1);
-    // tag_write_raw(INDEX_DELETED_TAG, 0, tag_desc, 47);
-
-    if(tag->name != NULL) {
-        free(tag->name);
-    }
-    if(tag->data != NULL) {
-        free(tag->data);
-    }
-    tag->name = NULL;
-    tag->data = NULL;
-    tag->attr = 0;
-    free(tag);
-
+    }    
     db->tagcount--;
-    // if(_db[INDEX_TAGCOUNT].data != NULL) {
-    //     tag_write_raw(INDEX_TAGCOUNT, 0, &_tagcount, sizeof(tag_index));
-    // }
-
+    avl_delete_node(db->tree, tag);
     return 0;
 }
 

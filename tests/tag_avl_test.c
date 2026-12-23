@@ -12,8 +12,8 @@ _print_tag(tag_t *tag, void *udata) {
     /* Check that they are coming in order */
     if(lastone != NULL) {
         xassert(strcmp(tag_get_name(tag), lastone) > 0);
-        lastone = tag_get_name(tag);
     }
+    lastone = tag_get_name(tag);
     DF("Tag %s", tag_get_name(tag));
 }
 

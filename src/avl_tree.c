@@ -88,15 +88,18 @@ _height(struct node_t *node) {
 static struct node_t *
 _new_node(void *data) {
     struct node_t *node = (struct node_t *)malloc(sizeof(struct node_t));
-    node->data = data;
-    node->left = NULL;
-    node->right = NULL;
-    node->height = 1;
+    if(node != NULL) {
+        node->data = data;
+        node->left = NULL;
+        node->right = NULL;
+        node->height = 1;
+    }
     return (node);
 }
 
 // Right rotate
-struct node_t *_right_rotate(struct node_t *y) {
+static struct node_t *
+_right_rotate(struct node_t *y) {
     struct node_t *x = y->left;
     struct node_t *T2 = x->right;
 
@@ -110,7 +113,8 @@ struct node_t *_right_rotate(struct node_t *y) {
 }
 
 // Left rotate
-struct node_t *_left_rotate(struct node_t *x) {
+static struct node_t *
+_left_rotate(struct node_t *x) {
     struct node_t *y = x->right;
     struct node_t *T2 = y->left;
 
@@ -186,17 +190,18 @@ _smallest_node(struct node_t *node) {
 
 /* Delete a node.  Frees the node structure but not the user supplied pointer */
 static struct node_t *
-_delete_node(struct tree_t *tree, struct node_t *root, void *key) {
+_delete_node(struct tree_t *tree, struct node_t *root, void *key, void **removed) {
     // Find the node and delete it
     if (root == NULL) {
         return root;
     }
 
     if (tree->compare_function(key, root->data) < 0) {
-        root->left = _delete_node(tree, root->left, key);
+        root->left = _delete_node(tree, root->left, key, removed);
     } else if (tree->compare_function(key, root->data) > 0) {
-        root->right = _delete_node(tree, root->right, key);
+        root->right = _delete_node(tree, root->right, key, removed);
     } else {
+        *removed = root->data;
         if ((root->left == NULL) || (root->right == NULL)) {
             struct node_t *temp = root->left ? root->left : root->right;
 
@@ -209,12 +214,10 @@ _delete_node(struct tree_t *tree, struct node_t *root, void *key) {
             free(temp);
         } else {
             struct node_t *temp = _smallest_node(root->right);
+            void *successor;
             root->data = temp->data;
-            root->right = _delete_node(tree, root->right, temp->data);
+            root->right = _delete_node(tree, root->right, temp->data, &successor);
         }
-        // if(tree->free_function != NULL) {
-        //     tree->free_function(root->data);
-        // }
     }
 
     if (root == NULL) {
@@ -264,9 +267,11 @@ _inorder(node_t *root, void (*f)(void *, void *), void *udata) {
 struct tree_t *
 avl_new_tree(int (*f)(void *left, void *right)) {
     struct tree_t *new_tree = malloc(sizeof(struct tree_t));
-    new_tree->compare_function = f;
-    new_tree->free_function = NULL;
-    new_tree->root = NULL;
+    if(new_tree != NULL) {
+        new_tree->compare_function = f;
+        new_tree->free_function = NULL;
+        new_tree->root = NULL;
+    }
     return new_tree;
 }
 
@@ -275,10 +280,20 @@ avl_set_free_function(struct tree_t *tree, void (*f)(void *node_data)) {
     tree->free_function = f;
 }
 
+static void
+_free_nodes(struct tree_t *tree, struct node_t *node) {
+    if(node == NULL) return;
+    _free_nodes(tree, node->left);
+    _free_nodes(tree, node->right);
+    if(tree->free_function != NULL) tree->free_function(node->data);
+    free(node);
+}
+
 void
 avl_del_tree(struct tree_t *tree) {
-    /* TODO traverse the tree and delete all the nodes. */
-    if(tree != NULL) free(tree);
+    if(tree == NULL) return;
+    _free_nodes(tree, tree->root);
+    free(tree);
 }
 
 /* Insert a node with data.  The data pointer is never manipulated
@@ -286,14 +301,22 @@ avl_del_tree(struct tree_t *tree) {
  * allocate and free whatever this pointer points to. */
 int
 avl_insert_node(struct tree_t *tree, void *data) {
-    tree->root = _insert_node(tree, tree->root, data);
-    return 0;
+    struct node_t *new_node = _insert_node(tree, tree->root, data);;
+    if(new_node != NULL) {
+        tree->root = new_node;
+        return 0;
+    }
+    return -1;
 }
 
 
 void
 avl_delete_node(struct tree_t *tree, void *data) {
-    tree->root = _delete_node(tree, tree->root, data);
+    void *removed = NULL;
+    tree->root = _delete_node(tree, tree->root, data, &removed);
+    if(removed != NULL && tree->free_function != NULL) {
+        tree->free_function(removed);
+    }
 }
 
 
