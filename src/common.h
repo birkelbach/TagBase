@@ -94,6 +94,7 @@ struct tag_t {
     tag_type type;
     uint16_t attr;
     unsigned int count;
+    unsigned int ref_count;
     pthread_mutex_t lock;
     char *name;
     int nextevent;             /* Counter for keeping track of event IDs */
@@ -102,10 +103,6 @@ struct tag_t {
     uint8_t *omask;            /* Override mask pointer */
     uint8_t *odata;            /* Override data pointer */
     uint32_t ret_file_pointer; /* Pointer to the data area of the tag retention file */
-    /* AVL Tree Stuff */
-    struct tag_t *left;
-    struct tag_t *right;
-    int ht;
 };
 
 
@@ -117,9 +114,7 @@ struct tag_db_t {
     uint32_t ovrdinstalled;
     uint32_t ovrdset;
     uint32_t tagcount;
-    /* sentinel is incremented when tags are deleted.  Handles will contain the sentinel
-       and any handle with a sentinel less than this number will have to be recreated */
-    //unsigned int sentinel;
+
     avl_tree_t *tree; /* Tag AVL Tree */
 };
 

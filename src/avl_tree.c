@@ -52,9 +52,9 @@ IN THE SOFTWARE.
 #endif
 
 /* This is a bit of structure inception.  The way this works is this file
-   maintains an AVL tree ofthe following nodes.  The *data argument is a
+   maintains an AVL tree of the following nodes.  The *data argument is a
    pointer to a caller maintained piece of data.  The node_t structures
-   in the list will be allocated and free as nodes are inserted and
+   in the list will be allocated and freed as nodes are inserted and
    removed.  The data pointed to by the node will have to be removed
    by the caller. */
 
@@ -66,25 +66,22 @@ typedef struct node_t {
     int height;
 } node_t;
 
-// TODO Perhaps add a callback function that could be used to delete
-//      the user data when nodes are removed.
 struct tree_t {
     int (*compare_function)(void *left, void *right);
-    void (*free_function)(void *node_data);  // Couldn't get this to work.
+    void (*free_function)(void *node_data);
     struct node_t *root;
 };
+
 
 // Calculate height
 static int
 _height(struct node_t *node) {
     if (node == NULL)
-      return 0;
+        return 0;
     return node->height;
 }
 
-
 // Create a node
-
 static struct node_t *
 _new_node(void *data) {
     struct node_t *node = (struct node_t *)malloc(sizeof(struct node_t));
@@ -175,7 +172,6 @@ _insert_node(struct tree_t *tree, struct node_t *node, void *key) {
 
     return node;
 }
-
 
 static struct node_t *
 _smallest_node(struct node_t *node) {
@@ -275,6 +271,7 @@ avl_new_tree(int (*f)(void *left, void *right)) {
     return new_tree;
 }
 
+
 void
 avl_set_free_function(struct tree_t *tree, void (*f)(void *node_data)) {
     tree->free_function = f;
@@ -289,12 +286,14 @@ _free_nodes(struct tree_t *tree, struct node_t *node) {
     free(node);
 }
 
+
 void
 avl_del_tree(struct tree_t *tree) {
     if(tree == NULL) return;
     _free_nodes(tree, tree->root);
     free(tree);
 }
+
 
 /* Insert a node with data.  The data pointer is never manipulated
  * by this library.  It is the responsibilty of the caller to

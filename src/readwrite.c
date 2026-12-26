@@ -313,6 +313,7 @@ tag_gethandle(tag_db_t *db, char *str, int count, int *err) {
         free(h);
         return NULL;
     }
+    h->ptr->ref_count++;
     h->str = strdup(str);
     return h;
 }
@@ -323,6 +324,7 @@ tag_freehandle(tag_handle_t *h) {
         if(h->str != NULL) {
             free(h->str);
         }
+        h->ptr->ref_count--;
         free(h);
     }
 }

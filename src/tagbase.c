@@ -37,7 +37,7 @@ static int
 _tag_compare_function(void *left, void *right) {
     tag_t *l = left;
     tag_t *r = right;
-    return strcmp(l->name, r->name);
+    return strcasecmp(l->name, r->name);
 }
 
 static void
@@ -70,7 +70,6 @@ new_tagbase(void) {
     db->ovrdinstalled = 0;
     db->ovrdset = 0;
     db->tagcount = 0;
-    //db->sentinel = 0;
 
     tag = tag_add_virtual(db, "_system_time", TYPE_TIME, 1, system_time, NULL, NULL, &result);
     tag = tag_add_virtual(db, "_tagcount", TYPE_UDINT, 1, get_udint, NULL, &db->tagcount, &result);
@@ -262,11 +261,10 @@ tag_add(tag_db_t *db, char *name, tag_type type, uint32_t count, uint32_t attr, 
     new_tag->name = strdup(name);
     new_tag->attr = attr;
     new_tag->data = NULL;
-    new_tag->left = NULL;
-    new_tag->right = NULL;
 
     new_tag->count = count;
     new_tag->type = type;
+    new_tag->ref_count = 0;
 
     /* If the type is a queue the data area will be allocated in the
      * queue_add() function instead of here */
@@ -437,13 +435,14 @@ tag_clr_attribute(tag_t *tag, uint32_t attr) {
  */
 int
 tag_delete(tag_db_t *db, tag_t *tag) {
+    if(tag->ref_count > 0) return TAG_ERR_IN_USE;
     event_del_check(tag); /* Check to see if we have a deleted event for this tag */
     if(IS_CUSTOM(tag->type)) {
         cdt_dec_refcount(db, tag->type);
     }    
     db->tagcount--;
     avl_delete_node(db->tree, tag);
-    return 0;
+    return TAG_ERR_OK;
 }
 
 

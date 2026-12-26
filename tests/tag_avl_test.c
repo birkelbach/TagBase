@@ -10,11 +10,11 @@ const char *lastone;
 static void
 _print_tag(tag_t *tag, void *udata) {
     /* Check that they are coming in order */
+    DF("Tag %s - %s", tag_get_name(tag), lastone);
     if(lastone != NULL) {
-        xassert(strcmp(tag_get_name(tag), lastone) > 0);
+        xassert(strcasecmp(tag_get_name(tag), lastone) > 0);
     }
     lastone = tag_get_name(tag);
-    DF("Tag %s", tag_get_name(tag));
 }
 
 static void

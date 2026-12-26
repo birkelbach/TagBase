@@ -39,6 +39,7 @@
 #define TAG_ERR_DELETED         -13
 #define TAG_ERR_TIMEOUT         -14
 #define TAG_ERR_EXPIRED         -15
+#define TAG_ERR_IN_USE          -16
 
 
 /* Tag attribute bits */
