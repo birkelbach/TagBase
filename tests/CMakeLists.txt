@@ -36,6 +36,7 @@ set(test_list basic_test
               ovrd_basic_test
               cdt_size_test
               cdt_iter_test
+              tag_resize_zero_test
    )
 
 foreach(test IN LISTS test_list)

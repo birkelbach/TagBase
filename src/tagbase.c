@@ -228,10 +228,16 @@ tag_add(tag_db_t *db, char *name, tag_type type, uint32_t count, uint32_t attr, 
             return tag;
         } else if(tag->type == type && tag->count < count) {
             /* If the new count is greater than the existing count then lets
-             try to increase the size of the tags data */
+               try to increase the size of the tags data */
+            unsigned int oldsize;
+            if(type == TYPE_BOOL) {
+                oldsize = (tag->count-1) / 8 + 1;
+            } else {
+                oldsize = tag_type_size(db, type) * tag->count;
+            }
             newdata = realloc(tag->data, size);
-            //TODO Set the new area to zero
             if(newdata) {
+                bzero(&((uint8_t *)newdata)[oldsize], size - oldsize);
                 tag->data = newdata;
                 tag->count = count;
                 _set_attribute(tag, attr);
@@ -439,7 +445,7 @@ tag_delete(tag_db_t *db, tag_t *tag) {
     event_del_check(tag); /* Check to see if we have a deleted event for this tag */
     if(IS_CUSTOM(tag->type)) {
         cdt_dec_refcount(db, tag->type);
-    }    
+    }
     db->tagcount--;
     avl_delete_node(db->tree, tag);
     return TAG_ERR_OK;
@@ -582,7 +588,6 @@ _tag_write_raw(tag_db_t *db, tag_t *tag, int offset, void *data, int size) {
         //         return result;
         //     }
         // }
-
         /* Copy the data into the right place. */
         memcpy(&(tag->data[offset]), data, size);
         event_check(tag, offset, size);
